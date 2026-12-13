@@ -1,0 +1,581 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>India Gram</title>
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, getDocs, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        
+        window.FirebaseApp = { initializeApp };
+        window.FirebaseAuth = { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, sendEmailVerification };
+        window.FirebaseDB = { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, getDocs, updateDoc, serverTimestamp };
+    </script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #FF9933;
+            --secondary: #138808;
+            --bg-light: #f8f9fa;
+            --text-light: #333;
+            --surface-light: #ffffff;
+            --border-light: #e0e0e0;
+            --font: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body.dark-theme {
+            --bg-light: #121212;
+            --text-light: #f1f1f1;
+            --surface-light: #1e1e1e;
+            --border-light: #333;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); }
+        
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-light);
+            transition: background 0.3s, color 0.3s;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .flex { display: flex; }
+        .flex-col { display: flex; flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .gap-2 { gap: 10px; }
+        .p-4 { padding: 20px; }
+        .mt-4 { margin-top: 20px; }
+        .mb-2 { margin-bottom: 10px; }
+        .w-full { width: 100%; }
+        
+        .btn {
+            padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white; transition: transform 0.2s;
+        }
+        .btn:active { transform: scale(0.95); }
+        .btn-secondary { background: var(--border-light); color: var(--text-light); }
+        
+        .input-group { display: flex; flex-direction: column; margin-bottom: 15px; }
+        .input-group label { margin-bottom: 5px; font-size: 0.9rem; }
+        .input-group input, .input-group select, .input-group textarea {
+            padding: 12px; border: 1px solid var(--border-light); border-radius: 8px;
+            background: var(--surface-light); color: var(--text-light); outline: none;
+        }
+
+        /* Auth Layout */
+        #auth-container { display: flex; padding: 20px; height: 100vh; justify-content: center; flex-direction: column; }
+        
+        /* Header & Nav */
+        .header {
+            position: sticky; top: 0; z-index: 100;
+            background: var(--surface-light);
+            border-bottom: 1px solid var(--border-light);
+            padding: 15px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .header::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px;
+            background: linear-gradient(to right, #FF9933, #FFFFFF, #138808);
+        }
+        .logo { font-size: 1.5rem; font-weight: bold; background: -webkit-linear-gradient(45deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .bottom-nav {
+            position: fixed; bottom: 0; width: 100%; background: var(--surface-light);
+            border-top: 1px solid var(--border-light); display: flex; justify-content: space-around;
+            padding: 10px 0; z-index: 100;
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 0.75rem; color: var(--text-light); text-decoration: none; opacity: 0.6; }
+        .nav-item.active { opacity: 1; color: var(--primary); }
+        .nav-item i { font-size: 1.2rem; margin-bottom: 4px; }
+
+        #app-container { flex: 1; overflow-y: auto; padding-bottom: 70px; display: none; }
+        .view { min-height: 100%; }
+
+        /* Admin Specific */
+        .admin-tabs { display: flex; overflow-x: auto; gap: 10px; padding: 10px; background: var(--surface-light); }
+        .admin-tab { padding: 8px 16px; border-radius: 20px; background: var(--border-light); white-space: nowrap; cursor: pointer; font-size: 0.9rem; }
+        .admin-tab.active { background: var(--primary); color: white; }
+        .admin-section { padding: 15px; }
+        .user-row { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid var(--border-light); }
+        .verified-badge { color: #1DA1F2; font-size: 1rem; margin-left: 5px; }
+        .avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #ccc; }
+
+        /* Helper Chat */
+        .chat-container { display: flex; flex-direction: column; height: calc(100vh - 130px); }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
+        .msg { max-width: 80%; padding: 10px; border-radius: 12px; font-size: 0.9rem; }
+        .msg.bot { background: var(--border-light); align-self: flex-start; border-bottom-left-radius: 0; }
+        .msg.user { background: var(--primary); color: white; align-self: flex-end; border-bottom-right-radius: 0; }
+        .chat-input-area { display: flex; gap: 10px; padding: 10px; background: var(--surface-light); border-top: 1px solid var(--border-light); }
+
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; }
+        .modal.active { display: flex; }
+        .modal-content { background: var(--surface-light); padding: 20px; border-radius: 12px; width: 90%; max-width: 400px; }
+        .empty-state { padding: 40px; text-align: center; color: gray; }
+    </style>
+</head>
+<body>
+
+    <!-- Auth Screen (Default Visible) -->
+    <div id="auth-container">
+        <div class="text-center mb-2">
+            <h1 class="logo">India Gram</h1>
+            <p style="color: gray; margin-top: 5px;">Connect. Discover. Grow.</p>
+        </div>
+        
+        <!-- Firebase Warning (Hidden by default, shown via JS if config missing) -->
+        <div id="firebase-warning" class="hidden" style="background: #ffe6e6; color: #cc0000; padding: 10px; border-radius: 8px; margin-bottom: 15px; font-size: 0.9rem; text-align: center;">
+            <b>Warning:</b> Firebase is not configured.<br>Please add your API keys in the code to enable Login/Signup.
+        </div>
+
+        <div id="login-form" class="flex-col mt-4">
+            <div class="input-group">
+                <label>Email</label>
+                <input type="email" id="login-email" placeholder="Enter email">
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="login-password" placeholder="Enter password">
+            </div>
+            <button class="btn w-full" onclick="handleLogin()">Login</button>
+            <p class="text-center mt-4" style="font-size: 0.9rem;">
+                Don't have an account? <a href="#" onclick="toggleAuth('signup')" style="color: var(--primary);">Sign Up</a>
+            </p>
+            <p class="text-center mt-4" style="font-size: 0.9rem;">
+                <a href="#" onclick="handleForgotPassword()" style="color: gray;">Forgot Password?</a>
+            </p>
+        </div>
+
+        <div id="signup-form" class="flex-col hidden mt-4">
+            <div class="input-group">
+                <label>Full Name</label>
+                <input type="text" id="signup-name" placeholder="John Doe">
+            </div>
+            <div class="input-group">
+                <label>Username</label>
+                <input type="text" id="signup-username" placeholder="@username">
+            </div>
+            <div class="input-group">
+                <label>Email</label>
+                <input type="email" id="signup-email" placeholder="Enter email">
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="signup-password" placeholder="Min 6 characters">
+            </div>
+            <div class="input-group">
+                <label>Account Type</label>
+                <select id="signup-visibility">
+                    <option value="public">Public - Anyone can see my profile</option>
+                    <option value="private">Private - Only approved followers</option>
+                </select>
+            </div>
+            <button class="btn w-full" onclick="handleSignup()">Create Account</button>
+            <p class="text-center mt-4" style="font-size: 0.9rem;">
+                Already have an account? <a href="#" onclick="toggleAuth('login')" style="color: var(--primary);">Login</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app-container">
+        <div class="header">
+            <div class="logo">India Gram</div>
+            <div class="flex gap-2">
+                <i class="fas fa-moon" style="cursor: pointer; font-size: 1.2rem;" onclick="toggleTheme()"></i>
+                <i class="fas fa-cog" style="cursor: pointer; font-size: 1.2rem;" onclick="navigateTo('settings')"></i>
+            </div>
+        </div>
+
+        <div id="view-home" class="view">
+            <div class="empty-state">
+                <i class="fas fa-camera" style="font-size: 3rem; margin-bottom: 10px; color: var(--border-light);"></i>
+                <p>No posts yet. Be the first to share!</p>
+            </div>
+        </div>
+
+        <div id="view-reels" class="view hidden">
+            <div class="empty-state">
+                <i class="fas fa-video" style="font-size: 3rem; margin-bottom: 10px; color: var(--border-light);"></i>
+                <p>No reels uploaded yet.</p>
+            </div>
+        </div>
+
+        <div id="view-apps" class="view hidden">
+            <div class="p-4">
+                <h2 class="mb-2">My Apps</h2>
+                <div class="empty-state"><p>No apps published yet.</p></div>
+            </div>
+        </div>
+
+        <div id="view-websites" class="view hidden">
+            <div class="p-4">
+                <h2 class="mb-2">My Websites</h2>
+                <div class="empty-state"><p>No websites published yet.</p></div>
+            </div>
+        </div>
+
+        <div id="view-helper" class="view hidden">
+            <div class="chat-container">
+                <div class="chat-messages" id="chat-messages">
+                    <div class="msg bot">Namaste! Main aapka Your Helper hoon. Aap mujhse India Gram features ke baare mein pooch sakte hain. (Hindi/English/Hinglish)</div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" id="chat-input" placeholder="Type /fulltutorial or ask..." style="flex:1; padding: 10px; border-radius: 20px; border: 1px solid var(--border-light); background: var(--bg-light); color: var(--text-light);">
+                    <button class="btn" style="border-radius: 50%; width: 40px; height: 40px;" onclick="sendChatMessage()"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-profile" class="view hidden">
+            <div class="p-4 text-center">
+                <img src="" id="profile-pic" class="avatar" style="width: 100px; height: 100px; border: 3px solid var(--primary);">
+                <h2 id="profile-name" class="mt-4">User Name</h2>
+                <p id="profile-username" style="color: gray;">@username</p>
+                <p id="profile-bio" class="mt-2" style="font-size: 0.9rem;">Bio here...</p>
+                <button class="btn w-full mt-4" onclick="navigateTo('settings')">Edit Profile</button>
+                <button class="btn btn-secondary w-full mt-2" onclick="navigateTo('admin')" id="admin-btn" style="display:none;">Admin Panel</button>
+            </div>
+        </div>
+
+        <div id="view-settings" class="view hidden p-4">
+            <h2 class="mb-2">Settings</h2>
+            <div class="input-group">
+                <label>Language Preference</label>
+                <select id="lang-select" onchange="changeLanguage(this.value)">
+                    <option value="en">English</option>
+                    <option value="hi">हिंदी</option>
+                    <option value="hinglish">Hinglish</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Theme</label>
+                <select onchange="toggleTheme(this.value)">
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Account Privacy</label>
+                <select id="settings-visibility">
+                    <option value="public">Public Account</option>
+                    <option value="private">Private Account</option>
+                </select>
+            </div>
+            <button class="btn w-full" onclick="saveSettings()">Save Changes</button>
+            
+            <h3 class="mt-4 mb-2">Legal</h3>
+            <button class="btn btn-secondary w-full mb-2" onclick="openPrivacyPolicy()">Privacy Policy</button>
+            <button class="btn btn-secondary w-full mb-2" onclick="openRules()">Rules & Guidelines</button>
+            
+            <h3 class="mt-4 mb-2">Account</h3>
+            <button class="btn w-full" style="background: #dc3545;" onclick="handleLogout()">Logout</button>
+        </div>
+
+        <!-- Admin Panel -->
+        <div id="view-admin" class="view hidden">
+            <div class="admin-tabs">
+                <div class="admin-tab active" onclick="switchAdminTab('users', this)">Users</div>
+                <div class="admin-tab" onclick="switchAdminTab('apps', this)">Apps</div>
+                <div class="admin-tab" onclick="switchAdminTab('websites', this)">Websites</div>
+                <div class="admin-tab" onclick="switchAdminTab('tutorials', this)">Tutorials</div>
+            </div>
+
+            <div id="admin-tab-users" class="admin-section">
+                <h3>User Management & Verification</h3>
+                <input type="text" placeholder="Search username..." style="width:100%; padding:10px; margin: 10px 0; border-radius:8px; border:1px solid var(--border-light);">
+                <div id="admin-user-list">
+                    <div class="empty-state"><p>Loading users...</p></div>
+                </div>
+            </div>
+
+            <div id="admin-tab-apps" class="admin-section hidden">
+                <h3>Manage Apps</h3>
+                <button class="btn w-full mb-2">Add New App</button>
+                <div class="empty-state">No apps found.</div>
+            </div>
+
+            <div id="admin-tab-websites" class="admin-section hidden">
+                <h3>Manage Websites</h3>
+                <button class="btn w-full mb-2">Add New Website</button>
+                <div class="empty-state">No websites found.</div>
+            </div>
+
+            <div id="admin-tab-tutorials" class="admin-section hidden">
+                <h3>Your Helper Tutorials</h3>
+                <button class="btn w-full mb-2">Add Tutorial</button>
+                <div class="empty-state">No tutorials found.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav" id="bottom-nav" style="display: none;">
+        <a href="#" class="nav-item active" onclick="navigateTo('home', this)"><i class="fas fa-home"></i>Home</a>
+        <a href="#" class="nav-item" onclick="navigateTo('reels', this)"><i class="fas fa-film"></i>Reels</a>
+        <a href="#" class="nav-item" onclick="navigateTo('apps', this)"><i class="fas fa-th-large"></i>Apps</a>
+        <a href="#" class="nav-item" onclick="navigateTo('websites', this)"><i class="fas fa-globe"></i>Sites</a>
+        <a href="#" class="nav-item" onclick="navigateTo('helper', this)"><i class="fas fa-robot"></i>Helper</a>
+        <a href="#" class="nav-item" onclick="navigateTo('profile', this)"><i class="fas fa-user"></i>Profile</a>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="app-modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-2">
+                <h3 id="modal-title">Modal</h3>
+                <i class="fas fa-times" style="cursor:pointer; font-size:1.2rem;" onclick="closeModal()"></i>
+            </div>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        // ---------------------------------------------------------
+        // 1. FIREBASE CONFIGURATION
+        // ---------------------------------------------------------
+        // APNI FIREBASE CREDENTIALS YAHAN DAALEIN
+        const firebaseConfig ={
+  apiKey: "AIzaSyA1lxjpP6qXx8xRfm96AYDdztM32Cim0Es",
+  authDomain: "india-gram-a4c72.firebaseapp.com",
+  projectId: "india-gram-a4c72",
+  storageBucket: "india-gram-a4c72.firebasestorage.app",
+  messagingSenderId: "926376123193",
+  appId: "1:926376123193:web:97e753a410a1c8aec3a6e8"
+};
+
+        let app, auth, db;
+        let isFirebaseReady = false;
+
+        // Check if user has entered real keys
+        if (firebaseConfig.apiKey !== "YOUR_API_KEY") {
+            try {
+                app = window.FirebaseApp.initializeApp(firebaseConfig);
+                auth = window.FirebaseAuth.getAuth(app);
+                db = window.FirebaseDB.getFirestore(app);
+                isFirebaseReady = true;
+            } catch (e) {
+                console.error("Firebase Initialization Error:", e);
+            }
+        } else {
+            // Show warning on screen
+            document.getElementById('firebase-warning').classList.remove('hidden');
+        }
+
+        // Global State
+        const State = { user: null, profile: null, isAdmin: false };
+// ===============================
+// IMAGEKIT CONFIGURATION
+// ===============================
+
+const IMAGEKIT_PUBLIC_KEY = "public_5J2SiatXFZ9O2cBuGH9CLJNDOXs=";
+
+const IMAGEKIT_URL_ENDPOINT = "https://ik.imagekit.io/dcg3eotkz";
+
+// ImageKit Authentication Endpoint
+const IMAGEKIT_AUTH_ENDPOINT = "https://YOUR-DOMAIN/api/imagekit-auth";
+        // ---------------------------------------------------------
+        // 2. UI NAVIGATION
+        // ---------------------------------------------------------
+        window.toggleAuth = (type) => {
+            document.getElementById('login-form').classList.add('hidden');
+            document.getElementById('signup-form').classList.add('hidden');
+            document.getElementById(type + '-form').classList.remove('hidden');
+        };
+
+        window.toggleTheme = (val) => {
+            if(val === 'dark' || (!val && !document.body.classList.contains('dark-theme'))) {
+                document.body.classList.remove('dark-theme');
+            }
+        };
+
+        window.navigateTo = (view, element) => {
+            document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+            document.getElementById('view-' + view).classList.remove('hidden');
+            if(element) {
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                element.classList.add('active');
+            }
+        };
+
+        window.switchAdminTab = (tab, el) => {
+            document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            document.querySelectorAll('.admin-section').forEach(s => s.classList.add('hidden'));
+            document.getElementById('admin-tab-' + tab).classList.remove('hidden');
+        };
+
+        window.closeModal = () => document.getElementById('app-modal').classList.remove('active');
+        window.openModal = (title, htmlContent) => {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-body').innerHTML = htmlContent;
+            document.getElementById('app-modal').classList.add('active');
+        };
+
+        // ---------------------------------------------------------
+        // 3. REAL AUTHENTICATION
+        // ---------------------------------------------------------
+        window.handleSignup = async () => {
+            if (!isFirebaseReady) return alert("Firebase not configured. Please add API keys in code.");
+
+            const name = document.getElementById('signup-name').value;
+            const username = document.getElementById('signup-username').value;
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            const visibility = document.getElementById('signup-visibility').value;
+
+            if(!name || !username || !email || !password) return alert("Please fill all fields");
+
+            try {
+                const userCred = await window.FirebaseAuth.createUserWithEmailAndPassword(auth, email, password);
+                const user = userCred.user;
+                
+                // First Admin Logic
+                const systemRef = window.FirebaseDB.doc(db, "system", "config");
+                const systemSnap = await window.FirebaseDB.getDoc(systemRef);
+                let isFirstAdmin = false;
+                
+                if (!systemSnap.exists()) {
+                    isFirstAdmin = true;
+                    try {
+                        await window.FirebaseDB.setDoc(systemRef, { bootstrapComplete: true, initialAdmin: user.uid });
+                    } catch(e) { console.warn("Bootstrap admin rules required."); }
+                }
+
+                // Create Profile in Firestore
+                await window.FirebaseDB.setDoc(window.FirebaseDB.doc(db, "users", user.uid), {
+                    uid: user.uid,
+                    fullName: name,
+                    username: username.toLowerCase(),
+                    email: email,
+                    bio: "Hello, I am using India Gram!",
+                    profilePic: `https://ui-avatars.com/api/?name=${name}&background=random`,
+                    accountVisibility: visibility,
+                    role: isFirstAdmin ? "admin" : "user",
+                    verificationStatus: "unverified",
+                    verificationImageUrl: null,
+                    verifiedAt: null,
+                    verifiedBy: null,
+                    createdAt: window.FirebaseDB.serverTimestamp(),
+                    status: "active"
+                });
+
+                await window.FirebaseAuth.sendEmailVerification(user);
+                alert("Account created! Please check your email for verification.");
+                
+            } catch (error) {
+                alert("Signup Error: " + error.message);
+            }
+        };
+
+        window.handleLogin = async () => {
+            if (!isFirebaseReady) return alert("Firebase not configured. Please add API keys in code.");
+
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            try {
+                await window.FirebaseAuth.signInWithEmailAndPassword(auth, email, password);
+            } catch (error) {
+                alert("Login Error: " + error.message);
+            }
+        };
+
+        window.handleForgotPassword = async () => {
+            if (!isFirebaseReady) return alert("Firebase not configured.");
+            const email = document.getElementById('login-email').value;
+            if(!email) return alert("Enter email first");
+            try {
+                await window.FirebaseAuth.sendPasswordResetEmail(auth, email);
+                alert("Password reset email sent!");
+            } catch(e) {
+                alert(e.message);
+            }
+        };
+
+        window.handleLogout = async () => {
+            if (isFirebaseReady) await window.FirebaseAuth.signOut(auth);
+            location.reload();
+        };
+
+        // ---------------------------------------------------------
+        // 4. AUTH LISTENER (Fires only when real Firebase is ready)
+        // ---------------------------------------------------------
+        if (isFirebaseReady) {
+            window.FirebaseAuth.onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    document.getElementById('auth-container').style.display = 'none';
+                    document.getElementById('app-container').style.display = 'block';
+                    document.getElementById('bottom-nav').style.display = 'flex';
+                    
+                    State.user = user;
+                    const docRef = window.FirebaseDB.doc(db, "users", user.uid);
+                    const docSnap = await window.FirebaseDB.getDoc(docRef);
+                    
+                    if (docSnap.exists()) {
+                        State.profile = docSnap.data();
+                        State.isAdmin = State.profile.role === 'admin';
+                        
+                        document.getElementById('profile-name').innerText = State.profile.fullName;
+                        document.getElementById('profile-username').innerText = '@' + State.profile.username;
+                        document.getElementById('profile-pic').src = State.profile.profilePic;
+                        document.getElementById('profile-bio').innerText = State.profile.bio || '';
+                        
+                        if(State.isAdmin) {
+                            document.getElementById('admin-btn').style.display = 'block';
+                        }
+                        if(State.profile.verificationStatus === 'verified') {
+                            const nameEl = document.getElementById('profile-name');
+                            if(!nameEl.innerHTML.includes('fa-certificate')) {
+                                nameEl.innerHTML += ` <i class="fas fa-certificate verified-badge"></i>`;
+                            }
+                        }
+                    }
+                } else {
+                    document.getElementById('auth-container').style.display = 'flex';
+                    document.getElementById('app-container').style.display = 'none';
+                    document.getElementById('bottom-nav').style.display = 'none';
+                }
+            });
+        }
+
+        // ---------------------------------------------------------
+        // 5. OTHER FEATURES
+        // ---------------------------------------------------------
+        window.sendChatMessage = () => {
+            const input = document.getElementById('chat-input');
+            const msg = input.value.trim();
+            if(!msg) return;
+            
+            const chat = document.getElementById('chat-messages');
+            chat.innerHTML += `<div class="msg user">${msg}</div>`;
+            input.value = '';
+            
+            setTimeout(() => {
+                let reply = "Main aapki baat samajh gaya.";
+                if(msg.toLowerCase() === '/fulltutorial') reply = "Full tutorial abhi publish nahi hua hai.";
+                chat.innerHTML += `<div class="msg bot">${reply}</div>`;
+                chat.scrollTop = chat.scrollHeight;
+            }, 800);
+        };
+
+        window.openPrivacyPolicy = () => {
+            openModal("Privacy Policy", "<p>India Gram respects your privacy. Data is stored securely using Firebase and ImageKit.</p>");
+        };
+        window.openRules = () => {
+            openModal("Rules & Guidelines", "<p>1. Respect all users.<br>2. No harassment or hate speech.<br>3. No spam or fake accounts.</p>");
+        };
+    </script>
+</body>
+</html>
