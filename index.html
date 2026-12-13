@@ -1,20 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>India Gram</title>
-    <!-- Firebase SDKs -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, getDocs, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-        
-        window.FirebaseApp = { initializeApp };
-        window.FirebaseAuth = { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, sendEmailVerification };
-        window.FirebaseDB = { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, getDocs, updateDoc, serverTimestamp };
-    </script>
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
@@ -33,56 +22,7 @@
             --bg-light: #121212;
             --text-light: #f1f1f1;
             --surface-light: #1e1e1e;
-            --border-light: #333;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); }
-        
-        body {
-            background-color: var(--bg-light);
-            color: var(--text-light);
-            transition: background 0.3s, color 0.3s;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .hidden { display: none !important; }
-        .text-center { text-align: center; }
-        .flex { display: flex; }
-        .flex-col { display: flex; flex-direction: column; }
-        .items-center { align-items: center; }
-        .justify-between { justify-content: space-between; }
-        .justify-center { justify-content: center; }
-        .gap-2 { gap: 10px; }
-        .p-4 { padding: 20px; }
-        .mt-4 { margin-top: 20px; }
-        .mb-2 { margin-bottom: 10px; }
-        .w-full { width: 100%; }
-        
-        .btn {
-            padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;
-            background: linear-gradient(45deg, var(--primary), var(--secondary));
-            color: white; transition: transform 0.2s;
-        }
-        .btn:active { transform: scale(0.95); }
-        .btn-secondary { background: var(--border-light); color: var(--text-light); }
-        
-        .input-group { display: flex; flex-direction: column; margin-bottom: 15px; }
-        .input-group label { margin-bottom: 5px; font-size: 0.9rem; }
-        .input-group input, .input-group select, .input-group textarea {
-            padding: 12px; border: 1px solid var(--border-light); border-radius: 8px;
-            background: var(--surface-light); color: var(--text-light); outline: none;
-        }
-
-        /* Auth Layout */
-        #auth-container { display: flex; padding: 20px; height: 100vh; justify-content: center; flex-direction: column; }
-        
-        /* Header & Nav */
-        .header {
-            position: sticky; top: 0; z-index: 100;
-            background: var(--surface-light);
-            border-bottom: 1px solid var(--border-light);
+rder-bottom: 1px solid var(--border-light);
             padding: 15px; display: flex; justify-content: space-between; align-items: center;
         }
         .header::before {
@@ -108,7 +48,6 @@
         .admin-tab { padding: 8px 16px; border-radius: 20px; background: var(--border-light); white-space: nowrap; cursor: pointer; font-size: 0.9rem; }
         .admin-tab.active { background: var(--primary); color: white; }
         .admin-section { padding: 15px; }
-        .user-row { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid var(--border-light); }
         .verified-badge { color: #1DA1F2; font-size: 1rem; margin-left: 5px; }
         .avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #ccc; }
 
@@ -128,14 +67,14 @@
 </head>
 <body>
 
-    <!-- Auth Screen (Default Visible) -->
+    <!-- Auth Screen -->
     <div id="auth-container">
         <div class="text-center mb-2">
             <h1 class="logo">India Gram</h1>
             <p style="color: gray; margin-top: 5px;">Connect. Discover. Grow.</p>
         </div>
         
-        <!-- Firebase Warning (Hidden by default, shown via JS if config missing) -->
+        <!-- Firebase Warning -->
         <div id="firebase-warning" class="hidden" style="background: #ffe6e6; color: #cc0000; padding: 10px; border-radius: 8px; margin-bottom: 15px; font-size: 0.9rem; text-align: center;">
             <b>Warning:</b> Firebase is not configured.<br>Please add your API keys in the code to enable Login/Signup.
         </div>
@@ -342,11 +281,15 @@
         </div>
     </div>
 
-    <script>
-        // ---------------------------------------------------------
-        // 1. FIREBASE CONFIGURATION
-        // ---------------------------------------------------------
+    <!-- FIREBASE INITIALIZATION MODULE -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, getDocs, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        
+        // ==========================================
         // APNI FIREBASE CREDENTIALS YAHAN DAALEIN
+        // ==========================================
         const firebaseConfig ={
   apiKey: "AIzaSyA1lxjpP6qXx8xRfm96AYDdztM32Cim0Es",
   authDomain: "india-gram-a4c72.firebaseapp.com",
@@ -359,23 +302,57 @@
         let app, auth, db;
         let isFirebaseReady = false;
 
-        // Check if user has entered real keys
-        if (firebaseConfig.apiKey !== "YOUR_API_KEY") {
+        // Check if user has replaced placeholder
+        if (firebaseConfig.apiKey !== "YOUR_API_KEY" && firebaseConfig.apiKey !== "") {
             try {
-                app = window.FirebaseApp.initializeApp(firebaseConfig);
-                auth = window.FirebaseAuth.getAuth(app);
-                db = window.FirebaseDB.getFirestore(app);
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
                 isFirebaseReady = true;
             } catch (e) {
                 console.error("Firebase Initialization Error:", e);
             }
         } else {
-            // Show warning on screen
+            // Show warning if keys are still placeholders
             document.getElementById('firebase-warning').classList.remove('hidden');
         }
 
+        // Expose Firebase services to the global window object for the UI script to use
+        window.AppServices = {
+            isFirebaseReady,
+            auth,
+            db,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            signOut,
+            onAuthStateChanged,
+            sendPasswordResetEmail,
+            sendEmailVerification,
+            doc,
+            setDoc,
+            getDoc,
+            collection,
+            addDoc,
+            query,
+            getDocs,
+            updateDoc,
+            serverTimestamp
+        };
+    </script>
+
+    <!-- MAIN APP LOGIC -->
+    <script>
         // Global State
         const State = { user: null, profile: null, isAdmin: false };
+
+        // Helper functions check if Firebase is ready before running
+        const checkFirebase = () => {
+            if (!window.AppServices || !window.AppServices.isFirebaseReady) {
+                alert("Firebase is not configured. Please add API keys in code.");
+                return false;
+            }
+            return true;
+        };
 // ===============================
 // IMAGEKIT CONFIGURATION
 // ===============================
@@ -387,7 +364,7 @@ const IMAGEKIT_URL_ENDPOINT = "https://ik.imagekit.io/dcg3eotkz";
 // ImageKit Authentication Endpoint
 const IMAGEKIT_AUTH_ENDPOINT = "https://YOUR-DOMAIN/api/imagekit-auth";
         // ---------------------------------------------------------
-        // 2. UI NAVIGATION
+        // UI NAVIGATION
         // ---------------------------------------------------------
         window.toggleAuth = (type) => {
             document.getElementById('login-form').classList.add('hidden');
@@ -397,6 +374,8 @@ const IMAGEKIT_AUTH_ENDPOINT = "https://YOUR-DOMAIN/api/imagekit-auth";
 
         window.toggleTheme = (val) => {
             if(val === 'dark' || (!val && !document.body.classList.contains('dark-theme'))) {
+                document.body.classList.add('dark-theme');
+            } else {
                 document.body.classList.remove('dark-theme');
             }
         };
@@ -425,10 +404,10 @@ const IMAGEKIT_AUTH_ENDPOINT = "https://YOUR-DOMAIN/api/imagekit-auth";
         };
 
         // ---------------------------------------------------------
-        // 3. REAL AUTHENTICATION
+        // AUTHENTICATION
         // ---------------------------------------------------------
         window.handleSignup = async () => {
-            if (!isFirebaseReady) return alert("Firebase not configured. Please add API keys in code.");
+            if (!checkFirebase()) return;
 
             const name = document.getElementById('signup-name').value;
             const username = document.getElementById('signup-username').value;
@@ -438,24 +417,26 @@ const IMAGEKIT_AUTH_ENDPOINT = "https://YOUR-DOMAIN/api/imagekit-auth";
 
             if(!name || !username || !email || !password) return alert("Please fill all fields");
 
+            const { auth, db, createUserWithEmailAndPassword, doc, setDoc, getDoc, serverTimestamp, sendEmailVerification } = window.AppServices;
+
             try {
-                const userCred = await window.FirebaseAuth.createUserWithEmailAndPassword(auth, email, password);
+                const userCred = await createUserWithEmailAndPassword(auth, email, password);
                 const user = userCred.user;
                 
-                // First Admin Logic
-                const systemRef = window.FirebaseDB.doc(db, "system", "config");
-                const systemSnap = await window.FirebaseDB.getDoc(systemRef);
+                // First Admin Bootstrap Logic
+                const systemRef = doc(db, "system", "config");
+                const systemSnap = await getDoc(systemRef);
                 let isFirstAdmin = false;
                 
                 if (!systemSnap.exists()) {
                     isFirstAdmin = true;
                     try {
-                        await window.FirebaseDB.setDoc(systemRef, { bootstrapComplete: true, initialAdmin: user.uid });
-                    } catch(e) { console.warn("Bootstrap admin rules required."); }
+                        await setDoc(systemRef, { bootstrapComplete: true, initialAdmin: user.uid });
+                    } catch(e) { console.warn("Bootstrap rules required."); }
                 }
 
-                // Create Profile in Firestore
-                await window.FirebaseDB.setDoc(window.FirebaseDB.doc(db, "users", user.uid), {
+                // Create Profile
+                await setDoc(doc(db, "users", user.uid), {
                     uid: user.uid,
                     fullName: name,
                     username: username.toLowerCase(),
@@ -468,12 +449,12 @@ const IMAGEKIT_AUTH_ENDPOINT = "https://YOUR-DOMAIN/api/imagekit-auth";
                     verificationImageUrl: null,
                     verifiedAt: null,
                     verifiedBy: null,
-                    createdAt: window.FirebaseDB.serverTimestamp(),
+                    createdAt: serverTimestamp(),
                     status: "active"
                 });
 
-                await window.FirebaseAuth.sendEmailVerification(user);
-                alert("Account created! Please check your email for verification.");
+                await sendEmailVerification(user);
+                alert("Account created successfully! Please check your email for verification.");
                 
             } catch (error) {
                 alert("Signup Error: " + error.message);
@@ -481,23 +462,28 @@ const IMAGEKIT_AUTH_ENDPOINT = "https://YOUR-DOMAIN/api/imagekit-auth";
         };
 
         window.handleLogin = async () => {
-            if (!isFirebaseReady) return alert("Firebase not configured. Please add API keys in code.");
+            if (!checkFirebase()) return;
 
             const email = document.getElementById('login-email').value;
             const password = document.getElementById('login-password').value;
+            const { auth, signInWithEmailAndPassword } = window.AppServices;
+
             try {
-                await window.FirebaseAuth.signInWithEmailAndPassword(auth, email, password);
+                await signInWithEmailAndPassword(auth, email, password);
             } catch (error) {
                 alert("Login Error: " + error.message);
             }
         };
 
         window.handleForgotPassword = async () => {
-            if (!isFirebaseReady) return alert("Firebase not configured.");
+            if (!checkFirebase()) return;
+            
             const email = document.getElementById('login-email').value;
             if(!email) return alert("Enter email first");
+            
+            const { auth, sendPasswordResetEmail } = window.AppServices;
             try {
-                await window.FirebaseAuth.sendPasswordResetEmail(auth, email);
+                await sendPasswordResetEmail(auth, email);
                 alert("Password reset email sent!");
             } catch(e) {
                 alert(e.message);
@@ -505,53 +491,61 @@ const IMAGEKIT_AUTH_ENDPOINT = "https://YOUR-DOMAIN/api/imagekit-auth";
         };
 
         window.handleLogout = async () => {
-            if (isFirebaseReady) await window.FirebaseAuth.signOut(auth);
+            if (checkFirebase()) {
+                const { auth, signOut } = window.AppServices;
+                await signOut(auth);
+            }
             location.reload();
         };
 
         // ---------------------------------------------------------
-        // 4. AUTH LISTENER (Fires only when real Firebase is ready)
+        // AUTH LISTENER
         // ---------------------------------------------------------
-        if (isFirebaseReady) {
-            window.FirebaseAuth.onAuthStateChanged(auth, async (user) => {
-                if (user) {
-                    document.getElementById('auth-container').style.display = 'none';
-                    document.getElementById('app-container').style.display = 'block';
-                    document.getElementById('bottom-nav').style.display = 'flex';
+        window.addEventListener('load', () => {
+            // Thoda wait karein taaki module script load ho jaye
+            setTimeout(() => {
+                if (window.AppServices && window.AppServices.isFirebaseReady) {
+                    const { auth, db, onAuthStateChanged, doc, getDoc } = window.AppServices;
                     
-                    State.user = user;
-                    const docRef = window.FirebaseDB.doc(db, "users", user.uid);
-                    const docSnap = await window.FirebaseDB.getDoc(docRef);
-                    
-                    if (docSnap.exists()) {
-                        State.profile = docSnap.data();
-                        State.isAdmin = State.profile.role === 'admin';
-                        
-                        document.getElementById('profile-name').innerText = State.profile.fullName;
-                        document.getElementById('profile-username').innerText = '@' + State.profile.username;
-                        document.getElementById('profile-pic').src = State.profile.profilePic;
-                        document.getElementById('profile-bio').innerText = State.profile.bio || '';
-                        
-                        if(State.isAdmin) {
-                            document.getElementById('admin-btn').style.display = 'block';
-                        }
-                        if(State.profile.verificationStatus === 'verified') {
-                            const nameEl = document.getElementById('profile-name');
-                            if(!nameEl.innerHTML.includes('fa-certificate')) {
-                                nameEl.innerHTML += ` <i class="fas fa-certificate verified-badge"></i>`;
+                    onAuthStateChanged(auth, async (user) => {
+                        if (user) {
+                            document.getElementById('auth-container').style.display = 'none';
+                            document.getElementById('app-container').style.display = 'block';
+                            document.getElementById('bottom-nav').style.display = 'flex';
+                            
+                            State.user = user;
+                            const docSnap = await getDoc(doc(db, "users", user.uid));
+                            
+                            if (docSnap.exists()) {
+                                State.profile = docSnap.data();
+                                State.isAdmin = State.profile.role === 'admin';
+                                
+                                document.getElementById('profile-name').innerText = State.profile.fullName;
+                                document.getElementById('profile-username').innerText = '@' + State.profile.username;
+                                document.getElementById('profile-pic').src = State.profile.profilePic;
+                                document.getElementById('profile-bio').innerText = State.profile.bio || '';
+                                
+                                if(State.isAdmin) document.getElementById('admin-btn').style.display = 'block';
+                                
+                                if(State.profile.verificationStatus === 'verified') {
+                                    const nameEl = document.getElementById('profile-name');
+                                    if(!nameEl.innerHTML.includes('fa-certificate')) {
+                                        nameEl.innerHTML += ` <i class="fas fa-certificate verified-badge"></i>`;
+                                    }
+                                }
                             }
+                        } else {
+                            document.getElementById('auth-container').style.display = 'flex';
+                            document.getElementById('app-container').style.display = 'none';
+                            document.getElementById('bottom-nav').style.display = 'none';
                         }
-                    }
-                } else {
-                    document.getElementById('auth-container').style.display = 'flex';
-                    document.getElementById('app-container').style.display = 'none';
-                    document.getElementById('bottom-nav').style.display = 'none';
+                    });
                 }
-            });
-        }
+            }, 500); // 500ms delay to ensure module is loaded
+        });
 
         // ---------------------------------------------------------
-        // 5. OTHER FEATURES
+        // OTHER FEATURES
         // ---------------------------------------------------------
         window.sendChatMessage = () => {
             const input = document.getElementById('chat-input');
@@ -571,10 +565,10 @@ const IMAGEKIT_AUTH_ENDPOINT = "https://YOUR-DOMAIN/api/imagekit-auth";
         };
 
         window.openPrivacyPolicy = () => {
-            openModal("Privacy Policy", "<p>India Gram respects your privacy. Data is stored securely using Firebase and ImageKit.</p>");
+            openModal("Privacy Policy", "<p>India Gram respects your privacy. Data is stored securely using Firebase.</p>");
         };
         window.openRules = () => {
-            openModal("Rules & Guidelines", "<p>1. Respect all users.<br>2. No harassment or hate speech.<br>3. No spam or fake accounts.</p>");
+            openModal("Rules & Guidelines", "<p>1. Respect all users.<br>2. No harassment.<br>3. No spam.</p>");
         };
     </script>
 </body>
