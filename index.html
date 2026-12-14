@@ -22,7 +22,60 @@
             --bg-light: #121212;
             --text-light: #f1f1f1;
             --surface-light: #1e1e1e;
-rder-bottom: 1px solid var(--border-light);
+            --border-light: #333;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); }
+        
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-light);
+            transition: background 0.3s, color 0.3s;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .flex { display: flex; }
+        .flex-col { display: flex; flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .gap-2 { gap: 10px; }
+        .p-4 { padding: 20px; }
+        .mt-4 { margin-top: 20px; }
+        .mb-2 { margin-bottom: 10px; }
+        .w-full { width: 100%; }
+        
+        .btn {
+            padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white; transition: transform 0.2s; font-size: 1rem;
+        }
+        .btn:active { transform: scale(0.95); }
+        .btn-secondary { background: var(--border-light); color: var(--text-light); }
+        
+        .input-group { display: flex; flex-direction: column; margin-bottom: 15px; width: 100%; }
+        .input-group label { margin-bottom: 5px; font-size: 0.9rem; font-weight: 500; }
+        .input-group input, .input-group select, .input-group textarea {
+            padding: 12px; border: 1px solid var(--border-light); border-radius: 8px;
+            background: var(--surface-light); color: var(--text-light); outline: none; width: 100%;
+        }
+
+        /* Auth Layout - Fixed UI */
+        #auth-container { 
+            display: flex; padding: 20px; height: 100vh; 
+            justify-content: center; flex-direction: column; 
+            width: 100%; max-width: 450px; margin: 0 auto; 
+        }
+        
+        /* Header & Nav */
+        .header {
+            position: sticky; top: 0; z-index: 100;
+            background: var(--surface-light);
+            border-bottom: 1px solid var(--border-light);
             padding: 15px; display: flex; justify-content: space-between; align-items: center;
         }
         .header::before {
@@ -40,7 +93,7 @@ rder-bottom: 1px solid var(--border-light);
         .nav-item.active { opacity: 1; color: var(--primary); }
         .nav-item i { font-size: 1.2rem; margin-bottom: 4px; }
 
-        #app-container { flex: 1; overflow-y: auto; padding-bottom: 70px; display: none; }
+        #app-container { flex: 1; overflow-y: auto; padding-bottom: 70px; display: none; width: 100%; max-width: 600px; margin: 0 auto; }
         .view { min-height: 100%; }
 
         /* Admin Specific */
@@ -61,7 +114,7 @@ rder-bottom: 1px solid var(--border-light);
 
         .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; }
         .modal.active { display: flex; }
-        .modal-content { background: var(--surface-light); padding: 20px; border-radius: 12px; width: 90%; max-width: 400px; }
+        .modal-content { background: var(--surface-light); padding: 20px; border-radius: 12px; width: 90%; max-width: 400px; max-height: 80vh; overflow-y: auto; }
         .empty-state { padding: 40px; text-align: center; color: gray; }
     </style>
 </head>
@@ -70,16 +123,11 @@ rder-bottom: 1px solid var(--border-light);
     <!-- Auth Screen -->
     <div id="auth-container">
         <div class="text-center mb-2">
-            <h1 class="logo">India Gram</h1>
+            <h1 class="logo" style="font-size: 2rem;">India Gram</h1>
             <p style="color: gray; margin-top: 5px;">Connect. Discover. Grow.</p>
         </div>
         
-        <!-- Firebase Warning -->
-        <div id="firebase-warning" class="hidden" style="background: #ffe6e6; color: #cc0000; padding: 10px; border-radius: 8px; margin-bottom: 15px; font-size: 0.9rem; text-align: center;">
-            <b>Warning:</b> Firebase is not configured.<br>Please add your API keys in the code to enable Login/Signup.
-        </div>
-
-        <div id="login-form" class="flex-col mt-4">
+        <div id="login-form" class="flex-col mt-4 w-full">
             <div class="input-group">
                 <label>Email</label>
                 <input type="email" id="login-email" placeholder="Enter email">
@@ -90,21 +138,21 @@ rder-bottom: 1px solid var(--border-light);
             </div>
             <button class="btn w-full" onclick="handleLogin()">Login</button>
             <p class="text-center mt-4" style="font-size: 0.9rem;">
-                Don't have an account? <a href="#" onclick="toggleAuth('signup')" style="color: var(--primary);">Sign Up</a>
+                Don't have an account? <a href="#" onclick="toggleAuth('signup')" style="color: var(--primary); font-weight: bold;">Sign Up</a>
             </p>
             <p class="text-center mt-4" style="font-size: 0.9rem;">
                 <a href="#" onclick="handleForgotPassword()" style="color: gray;">Forgot Password?</a>
             </p>
         </div>
 
-        <div id="signup-form" class="flex-col hidden mt-4">
+        <div id="signup-form" class="flex-col hidden mt-4 w-full">
             <div class="input-group">
                 <label>Full Name</label>
                 <input type="text" id="signup-name" placeholder="John Doe">
             </div>
             <div class="input-group">
                 <label>Username</label>
-                <input type="text" id="signup-username" placeholder="@username">
+                <input type="text" id="signup-username" placeholder="username">
             </div>
             <div class="input-group">
                 <label>Email</label>
@@ -123,7 +171,7 @@ rder-bottom: 1px solid var(--border-light);
             </div>
             <button class="btn w-full" onclick="handleSignup()">Create Account</button>
             <p class="text-center mt-4" style="font-size: 0.9rem;">
-                Already have an account? <a href="#" onclick="toggleAuth('login')" style="color: var(--primary);">Login</a>
+                Already have an account? <a href="#" onclick="toggleAuth('login')" style="color: var(--primary); font-weight: bold;">Login</a>
             </p>
         </div>
     </div>
@@ -155,21 +203,21 @@ rder-bottom: 1px solid var(--border-light);
         <div id="view-apps" class="view hidden">
             <div class="p-4">
                 <h2 class="mb-2">My Apps</h2>
-                <div class="empty-state"><p>No apps published yet.</p></div>
+                <div class="empty-state" id="apps-list"><p>Loading apps...</p></div>
             </div>
         </div>
 
         <div id="view-websites" class="view hidden">
             <div class="p-4">
                 <h2 class="mb-2">My Websites</h2>
-                <div class="empty-state"><p>No websites published yet.</p></div>
+                <div class="empty-state" id="websites-list"><p>Loading websites...</p></div>
             </div>
         </div>
 
         <div id="view-helper" class="view hidden">
             <div class="chat-container">
                 <div class="chat-messages" id="chat-messages">
-                    <div class="msg bot">Namaste! Main aapka Your Helper hoon. Aap mujhse India Gram features ke baare mein pooch sakte hain. (Hindi/English/Hinglish)</div>
+                    <div class="msg bot">Namaste! Main aapka Your Helper hoon. Aap mujhse India Gram features ke baare mein pooch sakte hain.</div>
                 </div>
                 <div class="chat-input-area">
                     <input type="text" id="chat-input" placeholder="Type /fulltutorial or ask..." style="flex:1; padding: 10px; border-radius: 20px; border: 1px solid var(--border-light); background: var(--bg-light); color: var(--text-light);">
@@ -191,21 +239,6 @@ rder-bottom: 1px solid var(--border-light);
 
         <div id="view-settings" class="view hidden p-4">
             <h2 class="mb-2">Settings</h2>
-            <div class="input-group">
-                <label>Language Preference</label>
-                <select id="lang-select" onchange="changeLanguage(this.value)">
-                    <option value="en">English</option>
-                    <option value="hi">हिंदी</option>
-                    <option value="hinglish">Hinglish</option>
-                </select>
-            </div>
-            <div class="input-group">
-                <label>Theme</label>
-                <select onchange="toggleTheme(this.value)">
-                    <option value="light">Light</option>
-                    <option value="dark">Dark</option>
-                </select>
-            </div>
             <div class="input-group">
                 <label>Account Privacy</label>
                 <select id="settings-visibility">
@@ -233,29 +266,26 @@ rder-bottom: 1px solid var(--border-light);
             </div>
 
             <div id="admin-tab-users" class="admin-section">
-                <h3>User Management & Verification</h3>
-                <input type="text" placeholder="Search username..." style="width:100%; padding:10px; margin: 10px 0; border-radius:8px; border:1px solid var(--border-light);">
-                <div id="admin-user-list">
-                    <div class="empty-state"><p>Loading users...</p></div>
-                </div>
+                <h3>User Management</h3>
+                <div id="admin-user-list"><div class="empty-state"><p>Loading users...</p></div></div>
             </div>
 
             <div id="admin-tab-apps" class="admin-section hidden">
                 <h3>Manage Apps</h3>
-                <button class="btn w-full mb-2">Add New App</button>
-                <div class="empty-state">No apps found.</div>
+                <button class="btn w-full mb-2" onclick="alert('Feature requires Admin Add App Modal')">Add New App</button>
+                <div class="empty-state">No apps found in database.</div>
             </div>
 
             <div id="admin-tab-websites" class="admin-section hidden">
                 <h3>Manage Websites</h3>
-                <button class="btn w-full mb-2">Add New Website</button>
-                <div class="empty-state">No websites found.</div>
+                <button class="btn w-full mb-2" onclick="alert('Feature requires Admin Add Website Modal')">Add New Website</button>
+                <div class="empty-state">No websites found in database.</div>
             </div>
 
             <div id="admin-tab-tutorials" class="admin-section hidden">
                 <h3>Your Helper Tutorials</h3>
-                <button class="btn w-full mb-2">Add Tutorial</button>
-                <div class="empty-state">No tutorials found.</div>
+                <button class="btn w-full mb-2" onclick="alert('Feature requires Admin Add Tutorial Modal')">Add Tutorial</button>
+                <div class="empty-state">No tutorials found in database.</div>
             </div>
         </div>
     </div>
@@ -281,11 +311,11 @@ rder-bottom: 1px solid var(--border-light);
         </div>
     </div>
 
-    <!-- FIREBASE INITIALIZATION MODULE -->
+    <!-- FIREBASE & APP LOGIC (Combined to fix all bugs) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, getDocs, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, getDocs, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
         
         // ==========================================
         // APNI FIREBASE CREDENTIALS YAHAN DAALEIN
@@ -298,62 +328,19 @@ rder-bottom: 1px solid var(--border-light);
   messagingSenderId: "926376123193",
   appId: "1:926376123193:web:97e753a410a1c8aec3a6e8"
 };
-
+        // Initialize Firebase
         let app, auth, db;
-        let isFirebaseReady = false;
-
-        // Check if user has replaced placeholder
-        if (firebaseConfig.apiKey !== "YOUR_API_KEY" && firebaseConfig.apiKey !== "") {
-            try {
-                app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-                isFirebaseReady = true;
-            } catch (e) {
-                console.error("Firebase Initialization Error:", e);
-            }
-        } else {
-            // Show warning if keys are still placeholders
-            document.getElementById('firebase-warning').classList.remove('hidden');
+        try {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+        } catch (e) {
+            console.error("Firebase Init Error:", e);
         }
 
-        // Expose Firebase services to the global window object for the UI script to use
-        window.AppServices = {
-            isFirebaseReady,
-            auth,
-            db,
-            createUserWithEmailAndPassword,
-            signInWithEmailAndPassword,
-            signOut,
-            onAuthStateChanged,
-            sendPasswordResetEmail,
-            sendEmailVerification,
-            doc,
-            setDoc,
-            getDoc,
-            collection,
-            addDoc,
-            query,
-            getDocs,
-            updateDoc,
-            serverTimestamp
-        };
-    </script>
-
-    <!-- MAIN APP LOGIC -->
-    <script>
         // Global State
         const State = { user: null, profile: null, isAdmin: false };
-
-        // Helper functions check if Firebase is ready before running
-        const checkFirebase = () => {
-            if (!window.AppServices || !window.AppServices.isFirebaseReady) {
-                alert("Firebase is not configured. Please add API keys in code.");
-                return false;
-            }
-            return true;
-        };
-// ===============================
+         // ===============================
 // IMAGEKIT CONFIGURATION
 // ===============================
 
@@ -363,21 +350,17 @@ const IMAGEKIT_URL_ENDPOINT = "https://ik.imagekit.io/dcg3eotkz";
 
 // ImageKit Authentication Endpoint
 const IMAGEKIT_AUTH_ENDPOINT = "https://YOUR-DOMAIN/api/imagekit-auth";
-        // ---------------------------------------------------------
-        // UI NAVIGATION
-        // ---------------------------------------------------------
+        // ==========================================
+        // UI FUNCTIONS
+        // ==========================================
         window.toggleAuth = (type) => {
             document.getElementById('login-form').classList.add('hidden');
             document.getElementById('signup-form').classList.add('hidden');
             document.getElementById(type + '-form').classList.remove('hidden');
         };
 
-        window.toggleTheme = (val) => {
-            if(val === 'dark' || (!val && !document.body.classList.contains('dark-theme'))) {
-                document.body.classList.add('dark-theme');
-            } else {
-                document.body.classList.remove('dark-theme');
-            }
+        window.toggleTheme = () => {
+            document.body.classList.toggle('dark-theme');
         };
 
         window.navigateTo = (view, element) => {
@@ -387,6 +370,10 @@ const IMAGEKIT_AUTH_ENDPOINT = "https://YOUR-DOMAIN/api/imagekit-auth";
                 document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
                 element.classList.add('active');
             }
+            // Real DB Fetching on navigation
+            if(view === 'admin' && State.isAdmin) loadAdminUsers();
+            if(view === 'apps') loadApps();
+            if(view === 'websites') loadWebsites();
         };
 
         window.switchAdminTab = (tab, el) => {
@@ -403,12 +390,10 @@ const IMAGEKIT_AUTH_ENDPOINT = "https://YOUR-DOMAIN/api/imagekit-auth";
             document.getElementById('app-modal').classList.add('active');
         };
 
-        // ---------------------------------------------------------
-        // AUTHENTICATION
-        // ---------------------------------------------------------
+        // ==========================================
+        // REAL AUTHENTICATION LOGIC
+        // ==========================================
         window.handleSignup = async () => {
-            if (!checkFirebase()) return;
-
             const name = document.getElementById('signup-name').value;
             const username = document.getElementById('signup-username').value;
             const email = document.getElementById('signup-email').value;
@@ -417,13 +402,11 @@ const IMAGEKIT_AUTH_ENDPOINT = "https://YOUR-DOMAIN/api/imagekit-auth";
 
             if(!name || !username || !email || !password) return alert("Please fill all fields");
 
-            const { auth, db, createUserWithEmailAndPassword, doc, setDoc, getDoc, serverTimestamp, sendEmailVerification } = window.AppServices;
-
             try {
                 const userCred = await createUserWithEmailAndPassword(auth, email, password);
                 const user = userCred.user;
                 
-                // First Admin Bootstrap Logic
+                // First Admin Logic
                 const systemRef = doc(db, "system", "config");
                 const systemSnap = await getDoc(systemRef);
                 let isFirstAdmin = false;
@@ -432,10 +415,10 @@ const IMAGEKIT_AUTH_ENDPOINT = "https://YOUR-DOMAIN/api/imagekit-auth";
                     isFirstAdmin = true;
                     try {
                         await setDoc(systemRef, { bootstrapComplete: true, initialAdmin: user.uid });
-                    } catch(e) { console.warn("Bootstrap rules required."); }
+                    } catch(e) { console.warn("Bootstrap rules check needed."); }
                 }
 
-                // Create Profile
+                // Create Profile in DB
                 await setDoc(doc(db, "users", user.uid), {
                     uid: user.uid,
                     fullName: name,
@@ -447,14 +430,13 @@ const IMAGEKIT_AUTH_ENDPOINT = "https://YOUR-DOMAIN/api/imagekit-auth";
                     role: isFirstAdmin ? "admin" : "user",
                     verificationStatus: "unverified",
                     verificationImageUrl: null,
-                    verifiedAt: null,
-                    verifiedBy: null,
                     createdAt: serverTimestamp(),
                     status: "active"
                 });
 
                 await sendEmailVerification(user);
-                alert("Account created successfully! Please check your email for verification.");
+                alert("Account created! Please check your email for verification.");
+                toggleAuth('login');
                 
             } catch (error) {
                 alert("Signup Error: " + error.message);
@@ -462,11 +444,9 @@ const IMAGEKIT_AUTH_ENDPOINT = "https://YOUR-DOMAIN/api/imagekit-auth";
         };
 
         window.handleLogin = async () => {
-            if (!checkFirebase()) return;
-
             const email = document.getElementById('login-email').value;
             const password = document.getElementById('login-password').value;
-            const { auth, signInWithEmailAndPassword } = window.AppServices;
+            if(!email || !password) return alert("Enter email and password");
 
             try {
                 await signInWithEmailAndPassword(auth, email, password);
@@ -476,12 +456,9 @@ const IMAGEKIT_AUTH_ENDPOINT = "https://YOUR-DOMAIN/api/imagekit-auth";
         };
 
         window.handleForgotPassword = async () => {
-            if (!checkFirebase()) return;
-            
             const email = document.getElementById('login-email').value;
-            if(!email) return alert("Enter email first");
+            if(!email) return alert("Enter email in the field first");
             
-            const { auth, sendPasswordResetEmail } = window.AppServices;
             try {
                 await sendPasswordResetEmail(auth, email);
                 alert("Password reset email sent!");
@@ -491,63 +468,118 @@ const IMAGEKIT_AUTH_ENDPOINT = "https://YOUR-DOMAIN/api/imagekit-auth";
         };
 
         window.handleLogout = async () => {
-            if (checkFirebase()) {
-                const { auth, signOut } = window.AppServices;
-                await signOut(auth);
-            }
+            await signOut(auth);
             location.reload();
         };
 
-        // ---------------------------------------------------------
-        // AUTH LISTENER
-        // ---------------------------------------------------------
-        window.addEventListener('load', () => {
-            // Thoda wait karein taaki module script load ho jaye
-            setTimeout(() => {
-                if (window.AppServices && window.AppServices.isFirebaseReady) {
-                    const { auth, db, onAuthStateChanged, doc, getDoc } = window.AppServices;
+        // ==========================================
+        // AUTH STATE LISTENER
+        // ==========================================
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                document.getElementById('auth-container').style.display = 'none';
+                document.getElementById('app-container').style.display = 'block';
+                document.getElementById('bottom-nav').style.display = 'flex';
+                
+                State.user = user;
+                const docSnap = await getDoc(doc(db, "users", user.uid));
+                
+                if (docSnap.exists()) {
+                    State.profile = docSnap.data();
+                    State.isAdmin = State.profile.role === 'admin';
                     
-                    onAuthStateChanged(auth, async (user) => {
-                        if (user) {
-                            document.getElementById('auth-container').style.display = 'none';
-                            document.getElementById('app-container').style.display = 'block';
-                            document.getElementById('bottom-nav').style.display = 'flex';
-                            
-                            State.user = user;
-                            const docSnap = await getDoc(doc(db, "users", user.uid));
-                            
-                            if (docSnap.exists()) {
-                                State.profile = docSnap.data();
-                                State.isAdmin = State.profile.role === 'admin';
-                                
-                                document.getElementById('profile-name').innerText = State.profile.fullName;
-                                document.getElementById('profile-username').innerText = '@' + State.profile.username;
-                                document.getElementById('profile-pic').src = State.profile.profilePic;
-                                document.getElementById('profile-bio').innerText = State.profile.bio || '';
-                                
-                                if(State.isAdmin) document.getElementById('admin-btn').style.display = 'block';
-                                
-                                if(State.profile.verificationStatus === 'verified') {
-                                    const nameEl = document.getElementById('profile-name');
-                                    if(!nameEl.innerHTML.includes('fa-certificate')) {
-                                        nameEl.innerHTML += ` <i class="fas fa-certificate verified-badge"></i>`;
-                                    }
-                                }
-                            }
-                        } else {
-                            document.getElementById('auth-container').style.display = 'flex';
-                            document.getElementById('app-container').style.display = 'none';
-                            document.getElementById('bottom-nav').style.display = 'none';
+                    document.getElementById('profile-name').innerText = State.profile.fullName;
+                    document.getElementById('profile-username').innerText = '@' + State.profile.username;
+                    document.getElementById('profile-pic').src = State.profile.profilePic;
+                    document.getElementById('profile-bio').innerText = State.profile.bio || '';
+                    document.getElementById('settings-visibility').value = State.profile.accountVisibility || 'public';
+                    
+                    if(State.isAdmin) document.getElementById('admin-btn').style.display = 'block';
+                    
+                    if(State.profile.verificationStatus === 'verified') {
+                        const nameEl = document.getElementById('profile-name');
+                        if(!nameEl.innerHTML.includes('fa-certificate')) {
+                            nameEl.innerHTML += ` <i class="fas fa-certificate verified-badge"></i>`;
                         }
-                    });
+                    }
                 }
-            }, 500); // 500ms delay to ensure module is loaded
+            } else {
+                document.getElementById('auth-container').style.display = 'flex';
+                document.getElementById('app-container').style.display = 'none';
+                document.getElementById('bottom-nav').style.display = 'none';
+            }
         });
 
-        // ---------------------------------------------------------
-        // OTHER FEATURES
-        // ---------------------------------------------------------
-        window.sendChatMessage = () => {
+        // ==========================================
+        // REAL DATA FETCHING (NO FAKE DATA)
+        // ==========================================
+        
+        const loadAdminUsers = async () => {
+            const list = document.getElementById('admin-user-list');
+            list.innerHTML = '<p>Loading...</p>';
+            try {
+                const querySnapshot = await getDocs(collection(db, "users"));
+                if(querySnapshot.empty) return list.innerHTML = '<p>No users found.</p>';
+                
+                list.innerHTML = '';
+                querySnapshot.forEach((doc) => {
+                    const u = doc.data();
+                    list.innerHTML += `
+                        <div style="display:flex; justify-content:space-between; padding:10px; border-bottom:1px solid var(--border-light); align-items:center;">
+                            <div>
+                                <b>${u.fullName}</b> <br> <small>@${u.username}</small>
+                            </div>
+                            <div>
+                                ${u.verificationStatus === 'verified' 
+                                    ? `<span class="verified-badge"><i class="fas fa-certificate"></i> Verified</span>` 
+                                    : `<button class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="alert('Verify logic here')">Verify</button>`}
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (e) {
+                list.innerHTML = `<p>Error loading users: ${e.message}</p>`;
+            }
+        };
+
+        const loadApps = async () => {
+            const list = document.getElementById('apps-list');
+            list.innerHTML = '<p>Loading...</p>';
+            try {
+                const querySnapshot = await getDocs(collection(db, "published_apps"));
+                if(querySnapshot.empty) return list.innerHTML = '<p>No apps published yet.</p>';
+                
+                list.innerHTML = '';
+                querySnapshot.forEach((doc) => {
+                    const app = doc.data();
+                    list.innerHTML += `<div style="padding:10px; border:1px solid var(--border-light); margin-bottom:10px; border-radius:8px;"><b>${app.name}</b><br>${app.description}</div>`;
+                });
+            } catch (e) {
+                list.innerHTML = `<p>Error: ${e.message}</p>`;
+            }
+        };
+
+        const loadWebsites = async () => {
+            const list = document.getElementById('websites-list');
+            list.innerHTML = '<p>Loading...</p>';
+            try {
+                const querySnapshot = await getDocs(collection(db, "published_websites"));
+                if(querySnapshot.empty) return list.innerHTML = '<p>No websites published yet.</p>';
+                
+                list.innerHTML = '';
+                querySnapshot.forEach((doc) => {
+                    const web = doc.data();
+                    list.innerHTML += `<div style="padding:10px; border:1px solid var(--border-light); margin-bottom:10px; border-radius:8px;"><b>${web.name}</b><br><a href="${web.url}" target="_blank">${web.url}</a></div>`;
+                });
+            } catch (e) {
+                list.innerHTML = `<p>Error: ${e.message}</p>`;
+            }
+        };
+
+        // ==========================================
+        // YOUR HELPER (REAL DB QUERY)
+        // ==========================================
+        window.sendChatMessage = async () => {
             const input = document.getElementById('chat-input');
             const msg = input.value.trim();
             if(!msg) return;
@@ -556,20 +588,44 @@ const IMAGEKIT_AUTH_ENDPOINT = "https://YOUR-DOMAIN/api/imagekit-auth";
             chat.innerHTML += `<div class="msg user">${msg}</div>`;
             input.value = '';
             
-            setTimeout(() => {
-                let reply = "Main aapki baat samajh gaya.";
-                if(msg.toLowerCase() === '/fulltutorial') reply = "Full tutorial abhi publish nahi hua hai.";
-                chat.innerHTML += `<div class="msg bot">${reply}</div>`;
-                chat.scrollTop = chat.scrollHeight;
-            }, 800);
+            // Query Real Tutorials from DB
+            try {
+                const querySnapshot = await getDocs(collection(db, "tutorials"));
+                let reply = "Sorry, Admin has not published any tutorials yet.";
+                
+                if(msg.toLowerCase() === '/fulltutorial') {
+                    const fullTut = querySnapshot.docs.find(d => d.data().isFullTutorial);
+                    if(fullTut) reply = `Full Tutorial: <a href="${fullTut.data().url}" target="_blank">Click here to watch</a>`;
+                } else {
+                    const matched = querySnapshot.docs.find(d => d.data().title.toLowerCase().includes(msg.toLowerCase()));
+                    if(matched) reply = `Found tutorial: ${matched.data().title}<br><a href="${matched.data().url}" target="_blank">Watch Now</a>`;
+                }
+                
+                setTimeout(() => {
+                    chat.innerHTML += `<div class="msg bot">${reply}</div>`;
+                    chat.scrollTop = chat.scrollHeight;
+                }, 500);
+
+            } catch(e) {
+                setTimeout(() => {
+                    chat.innerHTML += `<div class="msg bot">Error connecting to database.</div>`;
+                    chat.scrollTop = chat.scrollHeight;
+                }, 500);
+            }
         };
 
-        window.openPrivacyPolicy = () => {
-            openModal("Privacy Policy", "<p>India Gram respects your privacy. Data is stored securely using Firebase.</p>");
+        window.saveSettings = async () => {
+            const vis = document.getElementById('settings-visibility').value;
+            try {
+                await updateDoc(doc(db, "users", State.user.uid), { accountVisibility: vis });
+                alert("Settings saved successfully!");
+            } catch(e) {
+                alert("Error saving settings: " + e.message);
+            }
         };
-        window.openRules = () => {
-            openModal("Rules & Guidelines", "<p>1. Respect all users.<br>2. No harassment.<br>3. No spam.</p>");
-        };
+
+        window.openPrivacyPolicy = () => openModal("Privacy Policy", "<p>Data is stored securely using Firebase.</p>");
+        window.openRules = () => openModal("Rules & Guidelines", "<p>1. Be respectful.<br>2. No spam.<br>3. No hate speech.</p>");
     </script>
 </body>
 </html>
